@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site_name | default(value="RustBlog") }} - 首页{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex flex-col lg:flex-row gap-8 lg:items-start">
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col">
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">最新文章</h1>
+                <p class="text-gray-500">探索精彩内容</p>
+            </div>
+
+            {% if posts.posts | length == 0 %}
+            <div class="bg-white rounded-xl shadow-sm p-12 text-center flex-1 flex flex-col items-center justify-center min-h-[320px]">
+                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                    <i class="fas fa-newspaper text-3xl text-gray-300"></i>
+                </div>
+                <p class="text-gray-500 text-lg font-medium mb-2">暂无文章</p>
+                <p class="text-gray-400 text-sm">还没有发布任何文章，敬请期待</p>
+            </div>
+            {% else %}
+            <div class="space-y-6">
+                {% for post in posts.posts %}
+                <article class="bg-white rounded-xl shadow-sm hover:shadow-md transition overflow-hidden border-2 border-transparent hover:border-primary-400">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            {% if post.category %}
+                            <span class="bg-primary-50 text-primary-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                                {{ post.category.name }}
+                            </span>
+                            {% endif %}
+                            <span class="text-xs text-gray-400">
+                                <i class="far fa-clock mr-1"></i>
+                                {{ post.created_at | date(format="%Y-%m-%d") }}
+                            </span>
+                            <span class="text-xs text-gray-400">
+                                <i class="far fa-eye mr-1"></i>{{ post.view_count }}
+                            </span>
+                        </div>
+                        <h2 class="text-xl font-bold mb-2">
+                            <a href="/post/{{ post.slug }}" class="text-gray-900 hover:text-primary-600 transition">
+                                {{ post.title }}
+                            </a>
+                        </h2>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+                            {{ post.excerpt | default(value="") }}
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
+                                    <span class="text-primary-600 text-sm font-bold">{{ post.author.username | truncate(length=1, end="") }}</span>
+                                </div>
+                                <span class="text-sm text-gray-600">{{ post.author.username }}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                {% for tag in post.tags %}
+                                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">#{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if posts.total_pages > 1 %}
+            <div class="flex justify-center mt-8 gap-2">
+                {% if posts.page > 1 %}
+                <a href="?page={{ posts.page - 1 }}" class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm hover:bg-gray-50">上一页</a>
+                {% endif %}
+                <span class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm">{{ posts.page }} / {{ posts.total_pages }}</span>
+                {% if posts.page < posts.total_pages %}
+                <a href="?page={{ posts.page + 1 }}" class="px-4 py-2 bg-white rounded-lg shadow-sm text-sm hover:bg-gray-50">下一页</a>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="lg:w-80 space-y-6">
+            <!-- Search -->
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <h3 class="font-bold text-gray-900 mb-3"><i class="fas fa-search mr-2 text-primary-500"></i>搜索</h3>
+                <form action="/search" method="get" class="flex gap-2">
+                    <input type="text" name="search" placeholder="搜索文章..."
+                        class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <button type="submit" class="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-700 transition">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Categories -->
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <h3 class="font-bold text-gray-900 mb-3"><i class="fas fa-folder mr-2 text-primary-500"></i>分类</h3>
+                <div class="space-y-2">
+                    <a href="/?{% if active_tag_id > 0 %}tag_id={{ active_tag_id }}{% endif %}" class="block text-sm py-1 transition {% if active_category_id == 0 %}text-primary-600 font-medium{% else %}text-gray-600 hover:text-primary-600{% endif %}">
+                        全部分类
+                    </a>
+                    {% for cat in categories %}
+                    <a href="/?category_id={{ cat.id }}{% if active_tag_id > 0 %}&tag_id={{ active_tag_id }}{% endif %}" class="block text-sm py-1 transition {% if active_category_id == cat.id %}text-primary-600 font-medium bg-primary-50 px-2 -mx-2 rounded{% else %}text-gray-600 hover:text-primary-600{% endif %}">
+                        {{ cat.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Tags -->
+            <div class="bg-white rounded-xl shadow-sm p-5">
+                <h3 class="font-bold text-gray-900 mb-3"><i class="fas fa-tags mr-2 text-primary-500"></i>标签</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for tag in tags %}
+                    {% if active_tag_id == tag.id %}
+                    <a href="/?{% if active_category_id > 0 %}category_id={{ active_category_id }}{% endif %}" class="text-xs px-3 py-1.5 rounded-full transition bg-primary-600 text-white">
+                    {% else %}
+                    <a href="/?{% if active_category_id > 0 %}category_id={{ active_category_id }}&{% endif %}tag_id={{ tag.id }}" class="text-xs px-3 py-1.5 rounded-full transition bg-gray-100 text-gray-600 hover:bg-primary-50 hover:text-primary-600">
+                    {% endif %}
+                        #{{ tag.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

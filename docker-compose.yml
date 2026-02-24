@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: rustblog
+      POSTGRES_USER: rustblog
+      POSTGRES_PASSWORD: rustblog123
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/migrations/2024-01-01-000000_create_tables/up.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rustblog -d rustblog"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      SERVER_HOST: "0.0.0.0"
+      SERVER_PORT: "8080"
+      DATABASE_URL: "postgres://rustblog:rustblog123@db:5432/rustblog"
+      JWT_SECRET: "rustblog-jwt-secret-change-in-production-2024"
+      JWT_EXPIRATION_HOURS: "24"
+      JWT_REMEMBER_ME_DAYS: "7"
+      RUST_LOG: "rust_blog=info,actix_web=info"
+      SITE_NAME: "RustBlog"
+      SITE_URL: "http://localhost:8082"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

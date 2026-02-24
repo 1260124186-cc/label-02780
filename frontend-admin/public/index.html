@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RustBlog 管理后台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' } } } } }
+    </script>
+    <link rel="stylesheet" href="/admin/css/style.css">
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen overflow-hidden" id="app">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-900 text-white flex-shrink-0">
+            <div class="p-6">
+                <a href="/" class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fas fa-blog"></i><span>RustBlog</span>
+                </a>
+                <p class="text-gray-400 text-xs mt-1">管理后台</p>
+            </div>
+            <nav class="mt-2" id="sidebar-nav">
+                <a href="#dashboard" onclick="navigate('dashboard')" class="nav-item flex items-center gap-3 px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition" data-page="dashboard">
+                    <i class="fas fa-chart-line w-5"></i><span>仪表盘</span>
+                </a>
+                <a href="#posts" onclick="navigate('posts')" class="nav-item flex items-center gap-3 px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition" data-page="posts">
+                    <i class="fas fa-file-alt w-5"></i><span>文章管理</span>
+                </a>
+                <a href="#categories" onclick="navigate('categories')" class="nav-item flex items-center gap-3 px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition" data-page="categories">
+                    <i class="fas fa-folder w-5"></i><span>分类管理</span>
+                </a>
+                <a href="#comments" onclick="navigate('comments')" class="nav-item flex items-center gap-3 px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition" data-page="comments">
+                    <i class="fas fa-comments w-5"></i><span>评论管理</span>
+                </a>
+                <a href="#users" onclick="navigate('users')" class="nav-item flex items-center gap-3 px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition" data-page="users">
+                    <i class="fas fa-users w-5"></i><span>用户管理</span>
+                </a>
+                <a href="#settings" onclick="navigate('settings')" class="nav-item flex items-center gap-3 px-6 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition" data-page="settings">
+                    <i class="fas fa-cog w-5"></i><span>系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <header class="bg-white shadow-sm px-8 py-4 flex items-center justify-between">
+                <h1 class="text-xl font-bold text-gray-900 flex items-center gap-3" id="page-title">
+                    <span class="w-1 h-6 bg-primary-600 rounded-full"></span>
+                    <span id="page-title-text">仪表盘</span>
+                </h1>
+                <div class="flex items-center gap-4">
+                    <a href="/" target="_blank" class="text-sm text-gray-500 hover:text-primary-600 transition flex items-center gap-1.5">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>返回前台</span>
+                    </a>
+                    <div class="relative" id="user-dropdown">
+                        <button onclick="toggleUserDropdown()" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-50 transition">
+                            <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-primary-600 text-sm"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-700" id="current-user">admin</span>
+                            <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                        </button>
+                        <div id="user-dropdown-menu" class="hidden absolute right-0 top-full mt-2 w-36 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-gray-100">
+                                <p class="text-sm font-medium text-gray-900" id="dropdown-username">admin</p>
+                                <p class="text-xs text-gray-500">管理员</p>
+                            </div>
+                            <button onclick="confirmLogout()" class="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 transition flex items-center gap-2">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>退出登录</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="p-8" id="main-content">
+                <!-- Dynamic content loaded here -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[9998] hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeConfirmModal(false)"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
+            <div class="text-center">
+                <div class="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-gray-900 mb-2">确认操作</h3>
+                <p id="confirm-message" class="text-sm text-gray-500 mb-6">确定要执行此操作吗？</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal(false)" class="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">取消</button>
+                <button onclick="closeConfirmModal(true)" class="flex-1 px-4 py-2.5 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/js/api.js"></script>
+    <script src="/admin/js/pages.js"></script>
+    <script src="/admin/js/app.js"></script>
+</body>
+</html>
