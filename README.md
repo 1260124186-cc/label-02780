@@ -20,9 +20,9 @@ docker compose logs -f
 
 | 服务 | 地址 |
 |------|------|
-| 博客前台 | http://localhost:8082 |
-| 管理后台 | http://localhost:8082/admin/ |
-| 管理后台登录 | http://localhost:8082/admin/login.html |
+| 博客前台 | http://localhost:8081 |
+| 管理后台 | http://localhost:8081/admin/ |
+| 管理后台登录 | http://localhost:8081/admin/login.html |
 
 ## 测试账号
 
@@ -358,14 +358,14 @@ label-02780/
 ## 架构说明
 
 ```
-浏览器 → Nginx (8082)
+浏览器 → Nginx (8081)
            ├── /admin/*     → 管理后台静态文件 (SPA)
            ├── /api/*       → 反向代理 → Actix-web (8080) → PostgreSQL
            ├── /static/*    → 反向代理 → Actix-web 静态文件 + Service Worker 缓存
            └── /*           → 反向代理 → Actix-web SSR 页面
 ```
 
-Nginx 作为统一入口，将管理后台静态文件、API 请求和博客前台 SSR 页面统一代理，对外只暴露 8082 端口。
+Nginx 作为统一入口，将管理后台静态文件、API 请求和博客前台 SSR 页面统一代理，对外只暴露 8081 端口。
 
 ## 环境变量
 
@@ -379,7 +379,7 @@ Nginx 作为统一入口，将管理后台静态文件、API 请求和博客前�
 | JWT_REMEMBER_ME_DAYS | 记住登录天数 | 7 |
 | RUST_LOG | 日志级别 | rust_blog=info,actix_web=info |
 | SITE_NAME | 站点名称 | RustBlog |
-| SITE_URL | 站点 URL | http://localhost:8082 |
+| SITE_URL | 站点 URL | http://localhost:8081 |
 | CORS_ALLOWED_ORIGINS | CORS 允许来源（逗号分隔） | * |
 | RATE_LIMIT_PER_MINUTE | 全局请求频率限制 | 60 |
 | LOGIN_RATE_LIMIT_PER_MINUTE | 登录频率限制 | 5 |

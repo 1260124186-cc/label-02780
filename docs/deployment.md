@@ -36,9 +36,9 @@ docker-compose ps
 ```
 
 启动后访问：
-- 博客前台：http://localhost:8082
-- 管理后台：http://localhost:8082/admin/
-- API 接口：http://localhost:8082/api/
+- 博客前台：http://localhost:8081
+- 管理后台：http://localhost:8081/admin/
+- API 接口：http://localhost:8081/api/
 
 ### 2.2 服务组成
 
@@ -46,7 +46,7 @@ docker-compose ps
 docker-compose.yml
 ├── db           PostgreSQL 15 (Alpine)     端口 5435:5432
 ├── backend      Rust Actix-web 应用        内部端口 8080
-└── frontend-admin  Nginx + SPA 静态文件    端口 8082:80
+└── frontend-admin  Nginx + SPA 静态文件    端口 8081:80
 ```
 
 启动顺序：`db`（健康检查通过）→ `backend` → `frontend-admin`
@@ -406,8 +406,8 @@ docker-compose exec db psql -U rustblog -d rustblog -c "\dt"
 docker-compose exec db psql -U rustblog -d rustblog -c "SELECT id, username, role FROM users;"
 
 # 测试 API
-curl http://localhost:8082/api/posts
-curl -X POST http://localhost:8082/api/auth/login \
+curl http://localhost:8081/api/posts
+curl -X POST http://localhost:8081/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username_or_email":"admin","password":"admin123"}'
 ```

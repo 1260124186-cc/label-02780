@@ -2,7 +2,7 @@
 
 ## 1. 系统总览
 
-RustBlog 采用经典的三层架构（Controller → Service → Repository），通过 Nginx 反向代理统一对外暴露 8082 端口，内部将请求分发到管理后台 SPA 静态文件和 Actix-web 后端服务。
+RustBlog 采用经典的三层架构（Controller → Service → Repository），通过 Nginx 反向代理统一对外暴露 8081 端口，内部将请求分发到管理后台 SPA 静态文件和 Actix-web 后端服务。
 
 ### 1.1 请求流转全景
 
@@ -10,7 +10,7 @@ RustBlog 采用经典的三层架构（Controller → Service → Repository）�
                           ┌─────────────────────────────┐
                           │        浏览器 (Browser)       │
                           └──────────────┬──────────────┘
-                                         │ HTTP :8082
+                                         │ HTTP :8081
                           ┌──────────────▼──────────────┐
                           │     Nginx (frontend-admin)    │
                           │         统一入口网关           │
@@ -339,7 +339,7 @@ docker-compose.yml
   │   └── 环境变量: DATABASE_URL, JWT_SECRET, ...
   │
   └── frontend-admin (Nginx)
-      ├── 端口: 8082:80 (对外唯一入口)
+      ├── 端口: 8081:80 (对外唯一入口)
       ├── 依赖: backend
       └── 反向代理规则:
           ├── /admin/*  → 本地静态文件

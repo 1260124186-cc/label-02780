@@ -30,7 +30,7 @@ services:
       JWT_REMEMBER_ME_DAYS: "7"
       RUST_LOG: "rust_blog=info,actix_web=info"
       SITE_NAME: "RustBlog"
-      SITE_URL: "http://localhost:8082"
+      SITE_URL: "http://localhost:8081"
     depends_on:
       db:
         condition: service_healthy
@@ -41,7 +41,7 @@ services:
       context: ./frontend-admin
       dockerfile: Dockerfile
     ports:
-      - "8082:80"
+      - "8081:80"
     depends_on:
       - backend
     restart: unless-stopped
