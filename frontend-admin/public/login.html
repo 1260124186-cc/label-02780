@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>RustBlog 管理后台 - 登录</title>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { primary: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' } } } } }
+    </script>
+    <link rel="stylesheet" href="/admin/css/style.css">
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md fade-in">
+        <div class="text-center mb-8">
+            <div class="mb-4">
+                <i class="fas fa-blog text-primary-600 text-4xl" aria-hidden="true"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900">RustBlog 管理后台</h1>
+            <p class="text-gray-500 text-sm mt-2">请登录管理员账号</p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-5" novalidate>
+            <div>
+                <label for="admin-username" class="block text-sm font-medium text-gray-700 mb-1">用户名或邮箱</label>
+                <div class="relative">
+                    <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+                    <input type="text" id="admin-username" name="username_or_email" required
+                        autocomplete="username"
+                        class="w-full border border-gray-200 rounded-lg pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow"
+                        placeholder="请输入用户名或邮箱">
+                </div>
+            </div>
+            <div>
+                <label for="admin-password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                <div class="relative">
+                    <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+                    <input type="password" id="admin-password" name="password" required
+                        autocomplete="current-password"
+                        class="w-full border border-gray-200 rounded-lg pl-11 pr-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow"
+                        placeholder="请输入密码">
+                    <button type="button" id="toggle-admin-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1" aria-label="显示密码">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="admin-login-error" class="hidden text-sm text-red-500 bg-red-50 p-3 rounded-lg" role="alert">
+                <i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>
+                <span id="admin-login-error-text"></span>
+            </div>
+            <button type="submit" id="admin-login-btn" class="w-full bg-primary-600 text-white py-3 rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i>登录
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="/" class="text-sm text-gray-400 hover:text-primary-600 transition-colors">
+                <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i>返回博客首页
+            </a>
+        </div>
+    </div>
+
+    <script>
+    // Password visibility toggle
+    document.getElementById('toggle-admin-password').addEventListener('click', function() {
+        const input = document.getElementById('admin-password');
+        const icon = this.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+            this.setAttribute('aria-label', '隐藏密码');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+            this.setAttribute('aria-label', '显示密码');
+        }
+    });
+
+    // Login form
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errorMsg = document.getElementById('admin-login-error');
+        const errorText = document.getElementById('admin-login-error-text');
+        const btn = document.getElementById('admin-login-btn');
+        const username = document.getElementById('admin-username').value.trim();
+        const password = document.getElementById('admin-password').value;
+
+        if (!username || !password) {
+            errorText.textContent = '请填写所有字段';
+            errorMsg.classList.remove('hidden');
+            return;
+        }
+
+        errorMsg.classList.add('hidden');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>登录中...';
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username_or_email: username, password })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                if (data.user.role !== 'admin') {
+                    errorText.textContent = '仅管理员可登录后台';
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = '/admin/index.html';
+            } else {
+                errorText.textContent = data.message || '登录失败';
+                errorMsg.classList.remove('hidden');
+            }
+        } catch (err) {
+            errorText.textContent = '网络错误，请重试';
+            errorMsg.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>登录';
+        }
+    });
+
+    // Auto-redirect if already logged in
+    (function() {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        if (token && user) {
+            try {
+                const u = JSON.parse(user);
+                if (u.role === 'admin') {
+                    window.location.href = '/admin/index.html';
+                }
+            } catch {}
+        }
+    })();
+    </script>
+</body>
+</html>

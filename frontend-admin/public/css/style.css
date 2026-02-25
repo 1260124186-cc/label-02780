@@ -1,0 +1,152 @@
+/* RustBlog Custom Styles */
+
+/* Prose styles for article content */
+.prose h1 { font-size: 2em; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; }
+.prose h2 { font-size: 1.5em; font-weight: 700; margin-top: 1.25em; margin-bottom: 0.5em; }
+.prose h3 { font-size: 1.25em; font-weight: 600; margin-top: 1em; margin-bottom: 0.5em; }
+.prose p { margin-bottom: 1em; line-height: 1.75; }
+.prose ul, .prose ol { margin-bottom: 1em; padding-left: 1.5em; }
+.prose li { margin-bottom: 0.25em; }
+.prose blockquote {
+    border-left: 4px solid #3b82f6;
+    padding-left: 1em;
+    margin: 1em 0;
+    color: #6b7280;
+    font-style: italic;
+}
+.prose pre {
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 1em;
+    border-radius: 0.5em;
+    overflow-x: auto;
+    margin: 1em 0;
+}
+.prose code {
+    background: #f3f4f6;
+    padding: 0.125em 0.375em;
+    border-radius: 0.25em;
+    font-size: 0.875em;
+}
+.prose pre code {
+    background: transparent;
+    padding: 0;
+}
+.prose img {
+    max-width: 100%;
+    border-radius: 0.5em;
+    margin: 1em 0;
+}
+.prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+}
+.prose th, .prose td {
+    border: 1px solid #e5e7eb;
+    padding: 0.5em 0.75em;
+    text-align: left;
+}
+.prose th {
+    background: #f9fafb;
+    font-weight: 600;
+}
+.prose a {
+    color: #2563eb;
+    text-decoration: underline;
+}
+.prose a:hover {
+    color: #1d4ed8;
+}
+
+/* Line clamp utility */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Smooth transitions */
+* {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: ease-in-out;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Custom Select (Element Plus style) */
+.custom-select {
+    position: relative;
+    min-width: 120px;
+}
+.custom-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+    user-select: none;
+}
+.custom-select-trigger:hover {
+    border-color: #3b82f6;
+}
+.custom-select-trigger i {
+    font-size: 10px;
+    color: #9ca3af;
+    transition: transform 0.2s;
+}
+.custom-select.open .custom-select-trigger {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+.custom-select.open .custom-select-trigger i {
+    transform: rotate(180deg);
+}
+.custom-select-options {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.custom-select.open .custom-select-options {
+    display: block;
+}
+.custom-select-option {
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+}
+.custom-select-option:hover {
+    background: #f3f4f6;
+}
+.custom-select-option.selected {
+    color: #3b82f6;
+    background: #eff6ff;
+}
+.custom-select-option:first-child {
+    border-radius: 7px 7px 0 0;
+}
+.custom-select-option:last-child {
+    border-radius: 0 0 7px 7px;
+}
