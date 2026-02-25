@@ -65,11 +65,25 @@ pub async fn register(
             .with_details(password_check.errors.join("; ")));
     }
 
-    let user = auth_service::register(&pool, &body)?;
-    Ok(HttpResponse::Created().json(serde_json::json!({
-        "message": "注册成功",
-        "user": user
-    })))
+    let auth_response = auth_service::register(&pool, &body, &config)?;
+
+    // 设置 Cookie（与登录一致）
+    let mut cookie_builder = actix_web::cookie::Cookie::build("token", &auth_response.token)
+        .path("/")
+        .http_only(true)
+        .same_site(actix_web::cookie::SameSite::Lax);
+
+    if config.secure_cookies {
+        cookie_builder = cookie_builder.secure(true);
+    }
+
+    Ok(HttpResponse::Created()
+        .cookie(cookie_builder.finish())
+        .json(serde_json::json!({
+            "message": "注册成功",
+            "token": auth_response.token,
+            "user": auth_response.user
+        })))
 }
 
 /// POST /api/auth/login — 用户登录

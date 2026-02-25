@@ -34,7 +34,8 @@ pub struct AuthResponse {
 pub fn register(
     pool: &DbPool,
     req: &RegisterRequest,
-) -> AppResult<UserResponse> {
+    config: &Config,
+) -> AppResult<AuthResponse> {
     let mut conn = pool.get()?;
 
     // 同时检查用户名和邮箱是否已存在，避免两次查询
@@ -65,7 +66,21 @@ pub fn register(
         .get_result::<User>(&mut conn)?;
 
     // 通过 From<User> 转换，自动排除 password_hash 字段
-    Ok(UserResponse::from(user))
+    let user_response = UserResponse::from(user);
+
+    // 注册成功后自动签发 Token，实现注册即登录
+    let token = create_token(
+        user_response.id,
+        &user_response.username,
+        &user_response.role,
+        &config.jwt_secret,
+        config.jwt_expiration_hours,
+    )?;
+
+    Ok(AuthResponse {
+        token,
+        user: user_response,
+    })
 }
 
 /// 用户登录

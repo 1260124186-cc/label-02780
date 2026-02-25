@@ -93,7 +93,8 @@ document.getElementById('reg-password').addEventListener('input', function() {
 
     const result = checkPasswordStrength(pwd);
     bar.className = `password-strength ${result.class}`;
-    text.textContent = `密码强度：${result.label}`;
+    const warningText = result.warnings && result.warnings.length > 0 ? `（${result.warnings.join('；')}）` : '';
+    text.textContent = `密码强度：${result.label}${warningText}`;
     text.className = `text-xs mt-1 ${
         result.level === 'weak' ? 'text-red-500' :
         result.level === 'fair' ? 'text-yellow-600' :
@@ -149,7 +150,8 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
             localStorage.setItem('user', JSON.stringify(data.user));
             window.location.href = '/';
         } else {
-            errorText.textContent = data.message || '注册失败';
+            // 优先显示 details（更具体），否则显示 message
+            errorText.textContent = data.details || data.message || '注册失败';
             errorMsg.classList.remove('hidden');
         }
     } catch (err) {

@@ -47,16 +47,6 @@ pub fn configure_all_routes(cfg: &mut web::ServiceConfig) {
             web::scope("/admin")
                 .configure(configure_admin_routes)
         );
-
-    // 文章评论的嵌套路由（/api/posts/{id}/comments）
-    cfg.route(
-        "/posts/{id}/comments",
-        web::get().to(comment_handler::list_comments),
-    );
-    cfg.route(
-        "/posts/{id}/comments",
-        web::post().to(comment_handler::create_comment),
-    );
 }
 
 /// 认证路由
@@ -84,6 +74,9 @@ fn configure_post_routes(cfg: &mut web::ServiceConfig) {
         .route("", web::get().to(post_handler::list_posts))
         .route("/search", web::get().to(post_handler::search_posts))
         .route("", web::post().to(post_handler::create_post))
+        // 评论嵌套路由必须在 {slug} 之前，否则 "5/comments" 会被 {slug} 吞掉
+        .route("/{id}/comments", web::get().to(comment_handler::list_comments))
+        .route("/{id}/comments", web::post().to(comment_handler::create_comment))
         .route("/{slug}", web::get().to(post_handler::get_post))
         .route("/{id}", web::put().to(post_handler::update_post))
         .route("/{id}", web::delete().to(post_handler::delete_post));

@@ -380,16 +380,46 @@ function initTableOfContents() {
 // ===== Password Strength Checker =====
 function checkPasswordStrength(password) {
     let score = 0;
+    let warnings = [];
+
     if (password.length >= 8) score++;
     if (password.length >= 12) score++;
     if (/[A-Z]/.test(password)) score++;
     if (/[0-9]/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
 
-    if (score <= 1) return { level: 'weak', label: '弱', class: 'weak' };
-    if (score <= 2) return { level: 'fair', label: '一般', class: 'fair' };
-    if (score <= 3) return { level: 'good', label: '良好', class: 'good' };
-    return { level: 'strong', label: '强', class: 'strong' };
+    // 与后端一致：检测常见弱密码模式
+    const lower = password.toLowerCase();
+    const weakPatterns = [
+        'password', '123456', 'qwerty', 'abc123', 'admin',
+        'letmein', 'welcome', 'monkey', 'dragon', 'master',
+        '111111', '000000', 'passw0rd'
+    ];
+    for (const pattern of weakPatterns) {
+        if (lower.includes(pattern)) {
+            score = Math.min(score, 1);
+            warnings.push(`不能包含常见弱密码模式 "${pattern}"`);
+            break;
+        }
+    }
+
+    // 与后端一致：检测连续相同字符
+    for (let i = 0; i < password.length - 2; i++) {
+        if (password[i] === password[i + 1] && password[i + 1] === password[i + 2]) {
+            score = Math.min(score, 1);
+            warnings.push('不能包含三个或以上连续相同字符');
+            break;
+        }
+    }
+
+    let result;
+    if (score <= 1) result = { level: 'weak', label: '弱', class: 'weak' };
+    else if (score <= 2) result = { level: 'fair', label: '一般', class: 'fair' };
+    else if (score <= 3) result = { level: 'good', label: '良好', class: 'good' };
+    else result = { level: 'strong', label: '强', class: 'strong' };
+
+    result.warnings = warnings;
+    return result;
 }
 
 // ===== Link Prefetch on Hover =====

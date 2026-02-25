@@ -83,6 +83,7 @@ async function renderPosts() {
             <div class="flex items-center gap-3">
                 <input type="text" id="posts-search" placeholder="搜索文章标题..." value="${postsFilter.keyword}" 
                     onchange="postsFilter.keyword=this.value;postsCurrentPage=1;navigate('posts')"
+                    onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <div class="custom-select" data-value="${postsFilter.status}">
                     <div class="custom-select-trigger" onclick="toggleCustomSelect(this)">
@@ -264,6 +265,7 @@ async function renderUsers() {
             <div class="flex items-center gap-3">
                 <input type="text" id="users-search" placeholder="搜索用户名/邮箱..." value="${usersFilter.keyword}" 
                     onchange="usersFilter.keyword=this.value;usersCurrentPage=1;navigate('users')"
+                    onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <div class="custom-select" data-value="${usersFilter.role}">
                     <div class="custom-select-trigger" onclick="toggleCustomSelect(this)">
@@ -345,6 +347,7 @@ async function renderCategories() {
             <div class="flex items-center gap-3">
                 <input type="text" id="categories-search" placeholder="搜索分类名称..." value="${categoriesFilter.keyword}" 
                     onchange="categoriesFilter.keyword=this.value;categoriesCurrentPage=1;navigate('categories')"
+                    onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <span class="text-gray-500 text-sm">共 ${filteredCategories.length} 个分类</span>
             </div>
@@ -499,6 +502,7 @@ async function renderComments() {
             <div class="flex items-center gap-3">
                 <input type="text" id="comments-search" placeholder="搜索评论内容..." value="${commentsFilter.keyword}" 
                     onchange="commentsFilter.keyword=this.value;commentsCurrentPage=1;navigate('comments')"
+                    onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <div class="custom-select" data-value="${commentsFilter.status}">
                     <div class="custom-select-trigger" onclick="toggleCustomSelect(this)">
