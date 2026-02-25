@@ -1,3 +1,4 @@
+//! HTTP 控制器模块 — 请求处理与路由分发
 pub mod auth_handler;
 pub mod user_handler;
 pub mod post_handler;

@@ -1,36 +1,55 @@
 {% extends "base.html" %}
 
 {% block title %}注册 - {{ site_name | default(value="RustBlog") }}{% endblock %}
+{% block canonical %}/register{% endblock %}
 
 {% block content %}
 <div class="min-h-[70vh] flex items-center justify-center px-4">
-    <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md fade-in">
         <div class="text-center mb-8">
             <h1 class="text-2xl font-bold text-gray-900">创建账号</h1>
             <p class="text-gray-500 text-sm mt-2">加入我们的博客社区</p>
         </div>
 
-        <form id="register-form" class="space-y-5">
+        <form id="register-form" class="space-y-5" novalidate>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
-                <input type="text" id="username" required minlength="3" maxlength="50"
-                    class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                <input type="text" id="username" name="username" required minlength="3" maxlength="50"
+                    autocomplete="username"
+                    class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow"
                     placeholder="3-50个字符">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
-                <input type="email" id="email" required
-                    class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+                <input type="email" id="email" name="email" required
+                    autocomplete="email"
+                    class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow"
                     placeholder="your@email.com">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
-                <input type="password" id="password" required minlength="6"
-                    class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    placeholder="至少6个字符">
+                <label for="reg-password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                <div class="relative">
+                    <input type="password" id="reg-password" name="password" required minlength="8"
+                        autocomplete="new-password"
+                        class="w-full border border-gray-200 rounded-lg px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 transition-shadow"
+                        placeholder="至少8个字符，包含大写字母和数字">
+                    <button type="button" id="toggle-reg-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1" aria-label="显示密码">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <!-- Password strength indicator -->
+                <div class="mt-2">
+                    <div class="h-1 bg-gray-100 rounded-full overflow-hidden">
+                        <div id="password-strength-bar" class="password-strength" style="width: 0%"></div>
+                    </div>
+                    <p id="password-strength-text" class="text-xs text-gray-400 mt-1"></p>
+                </div>
             </div>
-            <div id="error-msg" class="text-red-500 text-sm hidden"></div>
-            <button type="submit" class="w-full bg-primary-600 text-white py-3 rounded-lg font-medium hover:bg-primary-700 transition">
+            <div id="register-error" class="hidden text-sm text-red-500 bg-red-50 p-3 rounded-lg" role="alert">
+                <i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>
+                <span id="register-error-text"></span>
+            </div>
+            <button type="submit" id="register-btn" class="w-full bg-primary-600 text-white py-3 rounded-lg font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                 注册
             </button>
         </form>
@@ -44,34 +63,101 @@
 
 {% block scripts %}
 <script>
+// Password visibility toggle
+document.getElementById('toggle-reg-password').addEventListener('click', function() {
+    const input = document.getElementById('reg-password');
+    const icon = this.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+        this.setAttribute('aria-label', '隐藏密码');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+        this.setAttribute('aria-label', '显示密码');
+    }
+});
+
+// Password strength indicator
+document.getElementById('reg-password').addEventListener('input', function() {
+    const bar = document.getElementById('password-strength-bar');
+    const text = document.getElementById('password-strength-text');
+    const pwd = this.value;
+
+    if (!pwd) {
+        bar.style.width = '0%';
+        bar.className = 'password-strength';
+        text.textContent = '';
+        return;
+    }
+
+    const result = checkPasswordStrength(pwd);
+    bar.className = `password-strength ${result.class}`;
+    text.textContent = `密码强度：${result.label}`;
+    text.className = `text-xs mt-1 ${
+        result.level === 'weak' ? 'text-red-500' :
+        result.level === 'fair' ? 'text-yellow-600' :
+        result.level === 'good' ? 'text-blue-500' : 'text-green-500'
+    }`;
+});
+
+// Register form
 document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const errorMsg = document.getElementById('error-msg');
-    errorMsg.classList.add('hidden');
+    const errorMsg = document.getElementById('register-error');
+    const errorText = document.getElementById('register-error-text');
+    const btn = document.getElementById('register-btn');
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('reg-password').value;
 
-    const body = {
-        username: document.getElementById('username').value,
-        email: document.getElementById('email').value,
-        password: document.getElementById('password').value
-    };
+    // Client-side validation
+    if (!username || !email || !password) {
+        errorText.textContent = '请填写所有字段';
+        errorMsg.classList.remove('hidden');
+        return;
+    }
+    if (username.length < 3) {
+        errorText.textContent = '用户名至少3个字符';
+        errorMsg.classList.remove('hidden');
+        return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorText.textContent = '请输入有效的邮箱地址';
+        errorMsg.classList.remove('hidden');
+        return;
+    }
+    if (password.length < 8) {
+        errorText.textContent = '密码至少8个字符';
+        errorMsg.classList.remove('hidden');
+        return;
+    }
+
+    errorMsg.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '注册中...';
 
     try {
         const res = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ username, email, password })
         });
         const data = await res.json();
         if (res.ok) {
-            showToast('注册成功！即将跳转到登录页面');
-            setTimeout(() => { window.location.href = '/login'; }, 1500);
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            window.location.href = '/';
         } else {
-            errorMsg.textContent = data.message || '注册失败';
+            errorText.textContent = data.message || '注册失败';
             errorMsg.classList.remove('hidden');
         }
     } catch (err) {
-        errorMsg.textContent = '网络错误，请重试';
+        errorText.textContent = '网络错误，请重试';
         errorMsg.classList.remove('hidden');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '注册';
     }
 });
 </script>

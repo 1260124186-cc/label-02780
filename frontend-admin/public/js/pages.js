@@ -1,32 +1,32 @@
 // ===== Dashboard Page =====
 async function renderDashboard() {
     try {
-        const stats = await apiGet('/admin/stats');
+        const stats = await apiGetCached('/admin/stats');
         return `
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-blue-500 cursor-pointer group">
+            <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-blue-500 cursor-pointer group transition-colors">
                 <div class="flex items-center justify-between">
-                    <div><p class="text-sm text-gray-500">总用户数</p><p class="text-3xl font-bold text-gray-900 mt-1">${stats.total_users}</p></div>
+                    <div><p class="text-sm text-gray-500">总用户数</p><p class="text-3xl font-bold text-gray-900 mt-1">${escapeHtml(stats.total_users)}</p></div>
                     <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center"><i class="fas fa-users text-blue-500 text-xl"></i></div>
                 </div>
             </div>
-            <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-green-500 cursor-pointer group">
+            <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-green-500 cursor-pointer group transition-colors">
                 <div class="flex items-center justify-between">
-                    <div><p class="text-sm text-gray-500">文章总数</p><p class="text-3xl font-bold text-gray-900 mt-1">${stats.total_posts}</p></div>
+                    <div><p class="text-sm text-gray-500">文章总数</p><p class="text-3xl font-bold text-gray-900 mt-1">${escapeHtml(stats.total_posts)}</p></div>
                     <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center"><i class="fas fa-file-alt text-green-500 text-xl"></i></div>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">已发布: ${stats.total_published_posts}</p>
+                <p class="text-xs text-gray-400 mt-2">已发布: ${escapeHtml(stats.total_published_posts)}</p>
             </div>
-            <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-yellow-500 cursor-pointer group">
+            <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-yellow-500 cursor-pointer group transition-colors">
                 <div class="flex items-center justify-between">
-                    <div><p class="text-sm text-gray-500">评论总数</p><p class="text-3xl font-bold text-gray-900 mt-1">${stats.total_comments}</p></div>
+                    <div><p class="text-sm text-gray-500">评论总数</p><p class="text-3xl font-bold text-gray-900 mt-1">${escapeHtml(stats.total_comments)}</p></div>
                     <div class="w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center"><i class="fas fa-comments text-yellow-500 text-xl"></i></div>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">待审核: ${stats.pending_comments}</p>
+                <p class="text-xs text-gray-400 mt-2">待审核: ${escapeHtml(stats.pending_comments)}</p>
             </div>
             <div class="bg-white rounded-xl shadow-sm p-6 border-2 border-transparent hover:border-purple-500 cursor-pointer group">
                 <div class="flex items-center justify-between">
-                    <div><p class="text-sm text-gray-500">总浏览量</p><p class="text-3xl font-bold text-gray-900 mt-1">${stats.total_views}</p></div>
+                    <div><p class="text-sm text-gray-500">总浏览量</p><p class="text-3xl font-bold text-gray-900 mt-1">${escapeHtml(stats.total_views)}</p></div>
                     <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center"><i class="fas fa-eye text-purple-500 text-xl"></i></div>
                 </div>
             </div>
@@ -51,7 +51,7 @@ async function renderDashboard() {
                     <tr><td colspan="4" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无文章</p></td></tr>` : 
                     (stats.recent_posts || []).map((p, i) => `
                     <tr class="hover:bg-gray-50 ${i % 2 === 1 ? 'bg-gray-50/50' : ''}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${p.title}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${escapeHtml(p.title)}</td>
                         <td class="px-6 py-4"><span class="${p.status === 'published' ? 'bg-green-50 text-green-700' : 'bg-yellow-50 text-yellow-700'} text-xs px-2 py-1 rounded-full">${p.status === 'published' ? '已发布' : '草稿'}</span></td>
                         <td class="px-6 py-4 text-sm text-gray-500">${p.view_count}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">${new Date(p.created_at).toLocaleDateString()}</td>
@@ -68,7 +68,7 @@ let postsFilter = { status: '', keyword: '' };
 
 async function renderPosts() {
     try {
-        const data = await apiGet('/admin/posts');
+        const data = await apiGetCached('/admin/posts');
         const filteredPosts = data.posts.filter(p => {
             if (postsFilter.status && p.status !== postsFilter.status) return false;
             if (postsFilter.keyword && !p.title.toLowerCase().includes(postsFilter.keyword.toLowerCase())) return false;
@@ -116,8 +116,8 @@ async function renderPosts() {
                     <tr><td colspan="6" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无数据</p></td></tr>` :
                     paginatedPosts.map((p, i) => `
                     <tr class="hover:bg-gray-50 ${i % 2 === 1 ? 'bg-gray-50/50' : ''}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${p.title}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">${p.author.username}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${escapeHtml(p.title)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${escapeHtml(p.author.username)}</td>
                         <td class="px-6 py-4"><span class="${p.status === 'published' ? 'bg-green-50 text-green-700' : 'bg-yellow-50 text-yellow-700'} text-xs px-2 py-1 rounded-full">${p.status === 'published' ? '已发布' : '草稿'}</span></td>
                         <td class="px-6 py-4 text-sm text-gray-500">${p.view_count}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">${new Date(p.created_at).toLocaleDateString()}</td>
@@ -230,7 +230,7 @@ async function showPostEditor(postId) {
             cover_image: null
         };
         const result = postId ? await apiPut(`/posts/${postId}`, body) : await apiPost('/posts', body);
-        if (result.ok) { showToast(postId ? '文章更新成功' : '文章创建成功'); navigate('posts'); }
+        if (result.ok) { apiCacheInvalidate('/admin/posts'); apiCacheInvalidate('/admin/stats'); showToast(postId ? '文章更新成功' : '文章创建成功'); navigate('posts'); }
         else showToast(result.data.message || '保存失败', 'error');
     });
 }
@@ -239,7 +239,7 @@ async function deletePost(id) {
     const ok = await showConfirm('确定要删除这篇文章吗？', '删除文章');
     if (!ok) return;
     const result = await apiDelete(`/posts/${id}`);
-    if (result.ok) { showToast('文章删除成功'); navigate('posts'); }
+    if (result.ok) { apiCacheInvalidate('/admin/posts'); apiCacheInvalidate('/admin/stats'); showToast('文章删除成功'); navigate('posts'); }
     else showToast(result.data.message || '删除失败', 'error');
 }
 
@@ -249,7 +249,7 @@ let usersFilter = { role: '', keyword: '' };
 
 async function renderUsers() {
     try {
-        const data = await apiGet('/users');
+        const data = await apiGetCached('/users');
         const filteredUsers = data.users.filter(u => {
             if (usersFilter.role && u.role !== usersFilter.role) return false;
             if (usersFilter.keyword && !u.username.toLowerCase().includes(usersFilter.keyword.toLowerCase()) && !u.email.toLowerCase().includes(usersFilter.keyword.toLowerCase())) return false;
@@ -296,9 +296,9 @@ async function renderUsers() {
                     paginatedUsers.map((u, i) => `
                     <tr class="hover:bg-gray-50 ${i % 2 === 1 ? 'bg-gray-50/50' : ''}">
                         <td class="px-6 py-4 text-sm text-gray-500">${u.id}</td>
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${u.username}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">${u.email}</td>
-                        <td class="px-6 py-4"><span class="${u.role === 'admin' ? 'bg-purple-50 text-purple-700' : 'bg-gray-50 text-gray-700'} text-xs px-2 py-1 rounded-full">${u.role}</span></td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${escapeHtml(u.username)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${escapeHtml(u.email)}</td>
+                        <td class="px-6 py-4"><span class="${u.role === 'admin' ? 'bg-purple-50 text-purple-700' : 'bg-gray-50 text-gray-700'} text-xs px-2 py-1 rounded-full">${escapeHtml(u.role)}</span></td>
                         <td class="px-6 py-4"><span class="${u.is_active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'} text-xs px-2 py-1 rounded-full">${u.is_active ? '启用' : '禁用'}</span></td>
                         <td class="px-6 py-4 text-sm text-gray-500">${new Date(u.created_at).toLocaleDateString()}</td>
                         <td class="px-6 py-4"><button onclick="toggleUser(${u.id})" class="text-sm ${u.is_active ? 'text-red-500' : 'text-green-500'} hover:underline">${u.is_active ? '禁用' : '启用'}</button></td>
@@ -320,7 +320,7 @@ async function renderUsers() {
 
 async function toggleUser(id) {
     const result = await apiPut(`/users/${id}/toggle`, {});
-    if (result.ok) { showToast(result.data.message || '操作成功'); navigate('users'); }
+    if (result.ok) { apiCacheInvalidate('/users'); showToast(result.data.message || '操作成功'); navigate('users'); }
     else showToast(result.data.message || '操作失败', 'error');
 }
 
@@ -331,7 +331,7 @@ let editingCategory = null;
 
 async function renderCategories() {
     try {
-        const categories = await apiGet('/categories');
+        const categories = await apiGetCached('/categories');
         const filteredCategories = categories.filter(c => {
             if (categoriesFilter.keyword && !c.name.toLowerCase().includes(categoriesFilter.keyword.toLowerCase())) return false;
             return true;
@@ -365,9 +365,9 @@ async function renderCategories() {
                     <tr><td colspan="4" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无数据</p></td></tr>` :
                     paginatedCategories.map((c, i) => `
                     <tr class="hover:bg-gray-50 ${i % 2 === 1 ? 'bg-gray-50/50' : ''}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${c.name}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">${c.slug}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">${c.description || '-'}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${escapeHtml(c.name)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${escapeHtml(c.slug)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${escapeHtml(c.description || '-')}</td>
                         <td class="px-6 py-4"><div class="flex gap-3">
                             <button onclick="showCategoryModal(${c.id}, '${c.name.replace(/'/g, "\\'")}', '${(c.description || '').replace(/'/g, "\\'")}')" class="text-primary-600 hover:text-primary-700 text-sm" title="编辑"><i class="fas fa-edit"></i></button>
                             <button onclick="deleteCategory(${c.id})" class="text-red-500 hover:text-red-600 text-sm" title="删除"><i class="fas fa-trash"></i></button>
@@ -424,21 +424,43 @@ function showCategoryModal(id = null, name = '', desc = '') {
     const form = document.getElementById('category-form');
     form.onsubmit = async (e) => {
         e.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
         const catId = document.getElementById('category-id').value;
-        const catName = document.getElementById('category-name').value;
+        const catName = document.getElementById('category-name').value.trim();
         const catDesc = document.getElementById('category-desc').value;
-        const body = {
-            name: catName,
-            slug: catName.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, ''),
-            description: catDesc || null
-        };
-        const result = catId ? await apiPut(`/categories/${catId}`, body) : await apiPost('/categories', body);
-        if (result.ok) {
-            showToast(catId ? '分类更新成功' : '分类创建成功');
-            closeCategoryModal();
-            navigate('categories');
-        } else {
-            showToast(result.data.message || '操作失败', 'error');
+
+        if (!catName) {
+            showToast('请输入分类名称', 'error');
+            return;
+        }
+
+        // 禁用按钮防止重复提交
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>保存中...';
+        }
+
+        try {
+            const body = {
+                name: catName,
+                description: catDesc || null
+            };
+            const result = catId ? await apiPut(`/categories/${catId}`, body) : await apiPost('/categories', body);
+            if (result.ok) {
+                apiCacheInvalidate('/categories');
+                showToast(catId ? '分类更新成功' : '分类创建成功');
+                closeCategoryModal();
+                navigate('categories');
+            } else {
+                showToast(result.data.message || '操作失败', 'error');
+            }
+        } catch (err) {
+            showToast('网络错误，请重试', 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '保存';
+            }
         }
     };
 }
@@ -452,7 +474,7 @@ async function deleteCategory(id) {
     const ok = await showConfirm('确定删除此分类？', '删除分类');
     if (!ok) return;
     const result = await apiDelete(`/categories/${id}`);
-    if (result.ok) { showToast('分类删除成功'); navigate('categories'); }
+    if (result.ok) { apiCacheInvalidate('/categories'); showToast('分类删除成功'); navigate('categories'); }
     else showToast(result.data.message || '删除失败', 'error');
 }
 
@@ -462,7 +484,7 @@ let commentsFilter = { status: '', keyword: '' };
 
 async function renderComments() {
     try {
-        const data = await apiGet('/admin/comments');
+        const data = await apiGetCached('/admin/comments');
         const filteredComments = data.comments.filter(c => {
             if (commentsFilter.status && c.status !== commentsFilter.status) return false;
             if (commentsFilter.keyword && !c.content.toLowerCase().includes(commentsFilter.keyword.toLowerCase())) return false;
@@ -492,10 +514,18 @@ async function renderComments() {
                 </div>
                 <span class="text-gray-500 text-sm">共 ${filteredComments.length} 条</span>
             </div>
+            <!-- Batch actions -->
+            <div id="batch-actions" class="hidden flex items-center gap-2">
+                <span class="text-sm text-gray-500" id="batch-count">已选 0 条</span>
+                <button onclick="handleBatchApprove()" class="px-3 py-1.5 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"><i class="fas fa-check mr-1"></i>批量通过</button>
+                <button onclick="handleBatchReject()" class="px-3 py-1.5 text-sm bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors"><i class="fas fa-ban mr-1"></i>批量拒绝</button>
+                <button onclick="handleBatchDeleteComments()" class="px-3 py-1.5 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"><i class="fas fa-trash mr-1"></i>批量删除</button>
+            </div>
         </div>
         <div class="bg-white rounded-xl shadow-sm overflow-hidden">
             <table class="w-full">
                 <thead class="bg-gray-50"><tr>
+                    <th class="px-4 py-3 text-left"><input type="checkbox" id="select-all-comments" onchange="toggleAllComments(this)" class="rounded border-gray-300 text-primary-600" aria-label="全选"></th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">内容</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">用户</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
@@ -504,11 +534,12 @@ async function renderComments() {
                 </tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     ${paginatedComments.length === 0 ? `
-                    <tr><td colspan="5" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无数据</p></td></tr>` :
+                    <tr><td colspan="6" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无数据</p></td></tr>` :
                     paginatedComments.map((c, i) => `
                     <tr class="hover:bg-gray-50 ${i % 2 === 1 ? 'bg-gray-50/50' : ''}">
-                        <td class="px-6 py-4 text-sm text-gray-900 max-w-xs truncate">${c.content}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">${c.user.username}</td>
+                        <td class="px-4 py-4"><input type="checkbox" class="comment-checkbox rounded border-gray-300 text-primary-600" value="${c.id}" onchange="updateBatchUI()" aria-label="选择评论 ${c.id}"></td>
+                        <td class="px-6 py-4 text-sm text-gray-900 max-w-xs truncate">${escapeHtml(c.content)}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">${escapeHtml(c.user.username)}</td>
                         <td class="px-6 py-4"><span class="${c.status === 'approved' ? 'bg-green-50 text-green-700' : c.status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-yellow-50 text-yellow-700'} text-xs px-2 py-1 rounded-full">${c.status === 'approved' ? '已通过' : c.status === 'rejected' ? '已拒绝' : '待审核'}</span></td>
                         <td class="px-6 py-4 text-sm text-gray-500">${new Date(c.created_at).toLocaleDateString()}</td>
                         <td class="px-6 py-4"><div class="flex gap-3">
@@ -532,21 +563,76 @@ async function renderComments() {
     } catch (e) { return '<p class="text-red-500">加载失败</p>'; }
 }
 
+// Batch selection helpers
+function toggleAllComments(el) {
+    document.querySelectorAll('.comment-checkbox').forEach(cb => { cb.checked = el.checked; });
+    updateBatchUI();
+}
+
+function getSelectedCommentIds() {
+    return Array.from(document.querySelectorAll('.comment-checkbox:checked')).map(cb => parseInt(cb.value));
+}
+
+function updateBatchUI() {
+    const ids = getSelectedCommentIds();
+    const batchActions = document.getElementById('batch-actions');
+    const batchCount = document.getElementById('batch-count');
+    if (batchActions) {
+        batchActions.classList.toggle('hidden', ids.length === 0);
+    }
+    if (batchCount) {
+        batchCount.textContent = `已选 ${ids.length} 条`;
+    }
+}
+
+async function handleBatchApprove() {
+    const ids = getSelectedCommentIds();
+    if (ids.length === 0) return;
+    const ok = await showConfirm(`确定批量通过 ${ids.length} 条评论？`, '批量审核');
+    if (!ok) return;
+    const result = await batchApproveComments(ids);
+    apiCacheInvalidate('/admin/comments');
+    showToast(`成功通过 ${result.succeeded} 条${result.failed > 0 ? `，失败 ${result.failed} 条` : ''}`);
+    navigate('comments');
+}
+
+async function handleBatchReject() {
+    const ids = getSelectedCommentIds();
+    if (ids.length === 0) return;
+    const ok = await showConfirm(`确定批量拒绝 ${ids.length} 条评论？`, '批量拒绝');
+    if (!ok) return;
+    const result = await batchRejectComments(ids);
+    apiCacheInvalidate('/admin/comments');
+    showToast(`成功拒绝 ${result.succeeded} 条${result.failed > 0 ? `，失败 ${result.failed} 条` : ''}`);
+    navigate('comments');
+}
+
+async function handleBatchDeleteComments() {
+    const ids = getSelectedCommentIds();
+    if (ids.length === 0) return;
+    const ok = await showConfirm(`确定批量删除 ${ids.length} 条评论？此操作不可恢复。`, '批量删除');
+    if (!ok) return;
+    const result = await batchDelete('/comments', ids);
+    apiCacheInvalidate('/admin/comments');
+    showToast(`成功删除 ${result.succeeded} 条${result.failed > 0 ? `，失败 ${result.failed} 条` : ''}`);
+    navigate('comments');
+}
+
 async function approveComment(id) {
     const result = await apiPut(`/comments/${id}/approve`, {});
-    if (result.ok) { showToast('评论已通过'); navigate('comments'); }
+    if (result.ok) { apiCacheInvalidate('/admin/comments'); showToast('评论已通过'); navigate('comments'); }
     else showToast(result.data.message || '操作失败', 'error');
 }
 async function rejectComment(id) {
     const result = await apiPut(`/comments/${id}/reject`, {});
-    if (result.ok) { showToast('评论已拒绝'); navigate('comments'); }
+    if (result.ok) { apiCacheInvalidate('/admin/comments'); showToast('评论已拒绝'); navigate('comments'); }
     else showToast(result.data.message || '操作失败', 'error');
 }
 async function deleteComment(id) {
     const ok = await showConfirm('确定删除此评论？', '删除评论');
     if (!ok) return;
     const result = await apiDelete(`/comments/${id}`);
-    if (result.ok) { showToast('评论删除成功'); navigate('comments'); }
+    if (result.ok) { apiCacheInvalidate('/admin/comments'); showToast('评论删除成功'); navigate('comments'); }
     else showToast(result.data.message || '删除失败', 'error');
 }
 
@@ -555,7 +641,7 @@ const configLabels = { 'site_name': '站点名称', 'site_description': '站点�
 
 async function renderSettings() {
     try {
-        const configs = await apiGet('/admin/configs');
+        const configs = await apiGetCached('/admin/configs');
         return `
         <div class="w-full">
             <form id="settings-form" class="bg-white rounded-xl shadow-sm p-6 space-y-6">
@@ -563,7 +649,7 @@ async function renderSettings() {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     ${configs.map(c => `
                     <div><label class="block text-sm font-medium text-gray-700 mb-1">${configLabels[c.key] || c.key}</label>
-                        <input type="text" name="${c.key}" value="${c.value}" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <input type="text" name="${escapeHtml(c.key)}" value="${escapeHtml(c.value)}" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                     </div>`).join('')}
                 </div>
                 <div class="pt-4 border-t border-gray-100">
@@ -572,4 +658,72 @@ async function renderSettings() {
             </form>
         </div>`;
     } catch (e) { return '<p class="text-red-500">加载失败</p>'; }
+}
+
+// ===== Settings Form Submit Handler =====
+async function handleSettingsSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const inputs = form.querySelectorAll('input[name]');
+    const configs = Array.from(inputs).map(input => ({
+        key: input.name,
+        value: input.value
+    }));
+
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) setButtonLoading(btn, true);
+
+    try {
+        for (const config of configs) {
+            await apiPut(`/admin/configs/${config.key}`, { value: config.value });
+        }
+        apiCacheInvalidate('/admin/configs');
+        showToast('设置保存成功');
+    } catch (err) {
+        showToast(err.message || '保存失败', 'error');
+    } finally {
+        if (btn) setButtonLoading(btn, false, '<i class="fas fa-save mr-1"></i>保存设置');
+    }
+}
+
+// ===== Category Form Submit Handler (fallback) =====
+async function handleCategorySubmit(e) {
+    e.preventDefault();
+    const submitBtn = e.target?.querySelector('button[type="submit"]');
+    const catId = document.getElementById('category-id')?.value;
+    const catName = document.getElementById('category-name')?.value?.trim();
+    const catDesc = document.getElementById('category-desc')?.value;
+
+    if (!catName) {
+        showToast('请输入分类名称', 'error');
+        return;
+    }
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>保存中...';
+    }
+
+    try {
+        const body = {
+            name: catName,
+            description: catDesc || null
+        };
+        const result = catId ? await apiPut(`/categories/${catId}`, body) : await apiPost('/categories', body);
+        if (result.ok) {
+            apiCacheInvalidate('/categories');
+            showToast(catId ? '分类更新成功' : '分类创建成功');
+            closeCategoryModal();
+            navigate('categories');
+        } else {
+            showToast(result.data.message || '操作失败', 'error');
+        }
+    } catch (err) {
+        showToast('网络错误，请重试', 'error');
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '保存';
+        }
+    }
 }

@@ -9,13 +9,11 @@ const pageRenderers = {
     comments: renderComments, users: renderUsers, settings: renderSettings
 };
 
-// User dropdown toggle
+// ===== User Dropdown =====
 function toggleUserDropdown() {
     const menu = document.getElementById('user-dropdown-menu');
     menu.classList.toggle('hidden');
 }
-
-// Close dropdown when clicking outside
 document.addEventListener('click', (e) => {
     const dropdown = document.getElementById('user-dropdown');
     const menu = document.getElementById('user-dropdown-menu');
@@ -24,60 +22,81 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// ===== Page Navigation =====
 async function navigate(page) {
     if (!getToken()) { showLogin(); return; }
     const content = document.getElementById('main-content');
     const titleText = document.getElementById('page-title-text');
     titleText.textContent = pageTitles[page] || '管理后台';
-    content.innerHTML = '<div class="flex justify-center py-12"><i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i></div>';
+
+    // Show skeleton loading instead of spinner
+    if (page === 'dashboard') {
+        content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">${skeletonCard(4)}</div>${skeletonTable(3)}`;
+    } else {
+        content.innerHTML = skeletonTable(5);
+    }
 
     // Update sidebar active state
     document.querySelectorAll('.nav-item').forEach(el => {
-        el.classList.toggle('bg-gray-800', el.dataset.page === page);
-        el.classList.toggle('text-white', el.dataset.page === page);
+        const isActive = el.dataset.page === page;
+        el.classList.toggle('bg-gray-800', isActive);
+        el.classList.toggle('text-white', isActive);
     });
 
-    const renderer = pageRenderers[page];
-    if (renderer) {
-        const html = await renderer();
-        content.innerHTML = html;
-        // Bind forms after render
-        bindPageEvents(page);
+    try {
+        const renderer = pageRenderers[page];
+        if (renderer) {
+            const html = await renderer();
+            content.innerHTML = html;
+            // Fade in content
+            content.classList.remove('fade-in');
+            void content.offsetWidth; // trigger reflow
+            content.classList.add('fade-in');
+            bindPageEvents(page);
+        }
+    } catch (err) {
+        content.innerHTML = `
+            <div class="bg-white rounded-xl shadow-sm p-12 text-center">
+                <i class="fas fa-exclamation-triangle text-3xl text-yellow-400 mb-4"></i>
+                <p class="text-gray-600 font-medium mb-2">加载失败</p>
+                <p class="text-gray-400 text-sm mb-4">${escapeHtml(err.message)}</p>
+                <button onclick="navigate('${page}')" class="text-primary-600 text-sm font-medium hover:underline">
+                    <i class="fas fa-redo mr-1"></i>重试
+                </button>
+            </div>`;
     }
     window.location.hash = page;
 }
 
+// ===== Page Event Binding =====
 function bindPageEvents(page) {
+    if (page === 'categories') {
+        const form = document.getElementById('category-form');
+        if (form) form.addEventListener('submit', handleCategorySubmit);
+    }
     if (page === 'settings') {
         const form = document.getElementById('settings-form');
-        if (form) form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const inputs = form.querySelectorAll('input[name]');
-            const configs = Array.from(inputs).map(i => ({ key: i.name, value: i.value }));
-            const result = await apiPut('/admin/configs', { configs });
-            if (result.ok) showToast('设置已保存');
-            else showToast(result.data.message || '保存失败', 'error');
-        });
+        if (form) form.addEventListener('submit', handleSettingsSubmit);
     }
 }
 
+// ===== Auth =====
 function showLogin() {
     window.location.href = '/admin/login.html';
 }
 
-async function logout() {
-    try { await apiFetch('/auth/logout', { method: 'POST' }); } catch (e) {}
+function logout() {
+    apiFetch('/auth/logout', { method: 'POST' }).catch(() => {});
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    showToast('已退出登录');
-    setTimeout(() => showLogin(), 500);
+    showLogin();
 }
 
-function confirmLogout() {
+function handleLogout() {
     showConfirm('确定要退出登录吗？', '退出登录').then(ok => { if (ok) logout(); });
 }
 
-// Init
+// ===== Init =====
 (function init() {
     const token = getToken();
     const user = getUser();

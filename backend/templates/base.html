@@ -4,9 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{% block description %}{{ site_name | default(value='RustBlog') }} - 基于 Rust 构建的现代博客{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}博客,技术,Rust,编程{% endblock %}">
+    <meta name="author" content="{{ site_name | default(value='RustBlog') }}">
+    <link rel="canonical" href="{{ site_url | default(value='') }}{% block canonical %}{% endblock %}">
+    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1e3a8a" media="(prefers-color-scheme: dark)">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_name }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_name | default(value='RustBlog') }} - 基于 Rust 构建的现代博客{% endblock %}">
+    <meta property="og:url" content="{{ site_url | default(value='') }}{% block og_url %}{% endblock %}">
+    {% block og_image %}{% endblock %}
+
+    <!-- Performance: Preconnect to CDN origins -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+    <!-- Critical CSS: inline above-the-fold styles to eliminate render-blocking -->
+    <style>
+        /* Critical layout & nav styles inlined for fast first paint */
+        *,::before,::after{box-sizing:border-box}
+        body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+        .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+        /* Dark mode base */
+        html.dark body{background:#111827;color:#f3f4f6}
+        html.dark .bg-white{background:#1f2937}
+        html.dark .bg-gray-50{background:#111827}
+        html.dark .text-gray-900{color:#f9fafb}
+        html.dark .text-gray-600{color:#d1d5db}
+        html.dark .text-gray-500{color:#9ca3af}
+        html.dark .text-gray-400{color:#6b7280}
+        html.dark .border-gray-200{border-color:#374151}
+        html.dark .border-gray-100{border-color:#1f2937}
+        html.dark .shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,0.3)}
+        html.dark nav.bg-white{background:#1f2937;border-color:#374151}
+        html.dark footer.bg-white{background:#1f2937;border-color:#374151}
+        html.dark .hover\:bg-gray-50:hover{background:#374151}
+        html.dark .bg-gray-100{background:#374151}
+    </style>
+
+    <!-- Dark mode: apply before paint to prevent flash -->
+    <script>
+        (function(){
+            var t=localStorage.getItem('theme');
+            if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches)){
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <!-- Tailwind CSS (CDN for dev, should be replaced with built CSS in production) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Font Awesome: async load to avoid render-blocking -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
     <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Prefetch likely next navigations -->
+    {% block prefetch %}{% endblock %}
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -22,88 +82,174 @@
     {% block head %}{% endblock %}
 </head>
 <body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+    <!-- Skip to content (Accessibility) -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-primary-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
+        跳转到主要内容
+    </a>
+
     <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50" role="navigation" aria-label="主导航">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
-                    <a href="/" class="text-xl font-bold text-primary-600 hover:text-primary-700 transition">
-                        <i class="fas fa-blog mr-2"></i>{{ site_name | default(value="RustBlog") }}
+                    <a href="/" class="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors" aria-label="{{ site_name | default(value='RustBlog') }} 首页">
+                        <i class="fas fa-blog mr-2" aria-hidden="true"></i>{{ site_name | default(value="RustBlog") }}
                     </a>
+                    <!-- Desktop Nav -->
                     <div class="hidden md:flex ml-10 space-x-6">
-                        <a href="/" class="{% if current_page == 'home' %}text-primary-600 border-b-2 border-primary-600{% else %}text-gray-600 hover:text-primary-600{% endif %} transition font-medium pb-1">首页</a>
-                        <a href="/search" class="{% if current_page == 'search' %}text-primary-600 border-b-2 border-primary-600{% else %}text-gray-600 hover:text-primary-600{% endif %} transition font-medium pb-1">搜索</a>
+                        <a href="/" class="{% if current_page == 'home' %}text-primary-600 border-b-2 border-primary-600{% else %}text-gray-600 hover:text-primary-600{% endif %} transition-colors font-medium pb-1">首页</a>
+                        <a href="/search" class="{% if current_page == 'search' %}text-primary-600 border-b-2 border-primary-600{% else %}text-gray-600 hover:text-primary-600{% endif %} transition-colors font-medium pb-1">搜索</a>
                     </div>
                 </div>
-                <div class="flex items-center space-x-4">
+                <div class="flex items-center gap-3">
+                    <!-- Dark mode toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" aria-label="切换暗色模式" title="切换暗色/亮色模式">
+                        <i class="fas fa-moon dark:hidden" aria-hidden="true"></i>
+                        <i class="fas fa-sun hidden dark:inline" aria-hidden="true"></i>
+                    </button>
+
                     {% if is_logged_in %}
-                        {% if is_admin %}
-                        <a href="/admin" class="text-sm text-primary-600 hover:text-primary-700 font-medium">
-                            <i class="fas fa-cog mr-1"></i>管理
-                        </a>
-                        {% endif %}
-                        <div class="relative" id="user-dropdown">
-                            <button onclick="toggleUserDropdown()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-50 transition">
-                                <div class="w-7 h-7 bg-primary-100 rounded-full flex items-center justify-center">
-                                    <i class="fas fa-user text-primary-600 text-xs"></i>
-                                </div>
-                                <span class="text-sm font-medium text-gray-700">{{ current_user.username }}</span>
-                                <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                    <div class="relative" id="front-user-dropdown">
+                        <button onclick="toggleFrontUserDropdown()" class="hidden sm:flex items-center gap-1.5 text-sm text-gray-600 hover:text-primary-600 transition-colors px-2 py-1.5 rounded-lg hover:bg-gray-50" aria-haspopup="true" aria-expanded="false">
+                            <i class="far fa-user" aria-hidden="true"></i>
+                            <span>{{ current_user.username }}</span>
+                            <i class="fas fa-chevron-down text-[10px] text-gray-400 ml-0.5" aria-hidden="true"></i>
+                        </button>
+                        <div id="front-user-dropdown-menu" class="hidden absolute right-0 top-full mt-2 w-40 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50" role="menu">
+                            <button onclick="handleLogout()" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors" role="menuitem">
+                                <i class="fas fa-sign-out-alt mr-2 w-4" aria-hidden="true"></i>退出登录
                             </button>
-                            <div id="user-dropdown-menu" class="hidden absolute right-0 top-full mt-2 w-36 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50">
-                                <div class="px-4 py-2 border-b border-gray-100">
-                                    <p class="text-sm font-medium text-gray-900">{{ current_user.username }}</p>
-                                    <p class="text-xs text-gray-400">{% if is_admin %}管理员{% else %}普通用户{% endif %}</p>
-                                </div>
-                                <button onclick="confirmLogout()" class="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 transition flex items-center gap-2">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    <span>退出登录</span>
-                                </button>
-                            </div>
                         </div>
+                    </div>
+                    {% if is_admin %}
+                    <a href="/admin/" class="sm:hidden text-xs bg-primary-50 text-primary-700 px-3 py-1.5 rounded-full hover:bg-primary-100 transition-colors font-medium">管理后台</a>
+                    {% endif %}
                     {% else %}
-                        <a href="/login" class="text-sm text-gray-600 hover:text-primary-600 font-medium">登录</a>
-                        <a href="/register" class="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition">注册</a>
+                    <a href="/login" class="text-sm text-gray-600 hover:text-primary-600 transition-colors font-medium">登录</a>
+                    <a href="/register" class="text-sm bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors font-medium">注册</a>
+                    {% endif %}
+
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+                        <i class="fas fa-bars text-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div id="mobile-menu" class="md:hidden hidden border-t border-gray-100 bg-white" role="menu">
+            <div class="px-4 py-3 space-y-1">
+                <a href="/" class="block px-3 py-2 rounded-lg text-sm font-medium {% if current_page == 'home' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50{% endif %}" role="menuitem">
+                    <i class="fas fa-home mr-2 w-5" aria-hidden="true"></i>首页
+                </a>
+                <a href="/search" class="block px-3 py-2 rounded-lg text-sm font-medium {% if current_page == 'search' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50{% endif %}" role="menuitem">
+                    <i class="fas fa-search mr-2 w-5" aria-hidden="true"></i>搜索
+                </a>
+                {% if is_logged_in %}
+                <div class="border-t border-gray-100 pt-2 mt-2">
+                    <span class="block px-3 py-2 text-sm text-gray-500"><i class="far fa-user mr-2 w-5" aria-hidden="true"></i>{{ current_user.username }}</span>
+                    {% if is_admin %}
+                    <a href="/admin/" class="block px-3 py-2 rounded-lg text-sm font-medium text-primary-600 hover:bg-primary-50" role="menuitem">
+                        <i class="fas fa-cog mr-2 w-5" aria-hidden="true"></i>管理后台
+                    </a>
                     {% endif %}
                 </div>
+                {% endif %}
             </div>
         </div>
     </nav>
 
+    <!-- Reading Progress Bar (shown on post pages) -->
+    {% block progress_bar %}{% endblock %}
+
     <!-- Main Content -->
-    <main class="flex-1">
+    <main id="main-content" class="flex-1" role="main">
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-12">
-        <div class="max-w-6xl mx-auto px-4 py-8 text-center text-gray-500 text-sm">
-            <p>&copy; 2024 {{ site_name | default(value="RustBlog") }}. 使用 <i class="fas fa-heart text-red-400"></i> 和 Rust 构建</p>
+    <footer class="bg-white border-t border-gray-200 mt-auto" role="contentinfo">
+        <div class="max-w-6xl mx-auto px-4 py-6">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+                <p class="text-sm text-gray-400">&copy; 2024 {{ site_name | default(value="RustBlog") }}. Powered by Rust + Actix-web</p>
+                <div class="flex gap-4 text-sm text-gray-400">
+                    <a href="/" class="hover:text-primary-600 transition-colors">首页</a>
+                    <a href="/search" class="hover:text-primary-600 transition-colors">搜索</a>
+                </div>
+            </div>
         </div>
     </footer>
 
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 w-10 h-10 bg-primary-600 text-white rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 z-40" aria-label="返回顶部">
+        <i class="fas fa-chevron-up" aria-hidden="true"></i>
+    </button>
+
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
 
     <!-- Confirm Modal -->
-    <div id="confirm-modal" class="fixed inset-0 z-[9998] hidden">
-        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeConfirmModal(false)"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
-            <div class="text-center">
-                <div id="confirm-icon" class="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
-                </div>
-                <h3 id="confirm-title" class="text-lg font-bold text-gray-900 mb-2">确认操作</h3>
-                <p id="confirm-message" class="text-sm text-gray-500 mb-6">确定要执行此操作吗？</p>
-            </div>
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm mx-4 transform transition-transform">
+            <h3 id="confirm-title" class="text-lg font-bold text-gray-900 mb-2">确认操作</h3>
+            <p id="confirm-message" class="text-sm text-gray-500 mb-6"></p>
             <div class="flex gap-3">
-                <button onclick="closeConfirmModal(false)" class="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">取消</button>
-                <button onclick="closeConfirmModal(true)" class="flex-1 px-4 py-2.5 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition">确定</button>
+                <button onclick="closeConfirmModal(false)" class="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">取消</button>
+                <button onclick="closeConfirmModal(true)" class="flex-1 px-4 py-2.5 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition-colors">确定</button>
             </div>
         </div>
     </div>
 
-    <script src="/static/js/app.js"></script>
+    <script src="/static/js/app.js" defer></script>
     {% block scripts %}{% endblock %}
+
+    <!-- Web Vitals: lightweight performance monitoring -->
+    <script>
+    (function(){
+        // Collect Core Web Vitals (LCP, FID, CLS) and send to console/beacon
+        function sendVital(name, value) {
+            if (navigator.sendBeacon) {
+                // In production, send to analytics endpoint:
+                // navigator.sendBeacon('/api/vitals', JSON.stringify({name, value, url: location.href}));
+            }
+            if (typeof console !== 'undefined') console.debug('[WebVital]', name, Math.round(value));
+        }
+        // Largest Contentful Paint
+        if ('PerformanceObserver' in window) {
+            try {
+                new PerformanceObserver(function(list) {
+                    var entries = list.getEntries();
+                    var last = entries[entries.length - 1];
+                    if (last) sendVital('LCP', last.startTime);
+                }).observe({type: 'largest-contentful-paint', buffered: true});
+            } catch(e) {}
+            // First Input Delay
+            try {
+                new PerformanceObserver(function(list) {
+                    list.getEntries().forEach(function(entry) {
+                        sendVital('FID', entry.processingStart - entry.startTime);
+                    });
+                }).observe({type: 'first-input', buffered: true});
+            } catch(e) {}
+            // Cumulative Layout Shift
+            try {
+                var clsValue = 0;
+                new PerformanceObserver(function(list) {
+                    list.getEntries().forEach(function(entry) {
+                        if (!entry.hadRecentInput) clsValue += entry.value;
+                    });
+                    sendVital('CLS', clsValue);
+                }).observe({type: 'layout-shift', buffered: true});
+            } catch(e) {}
+        }
+        // Register Service Worker for offline caching
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/static/sw.js').catch(function(){});
+            });
+        }
+    })();
+    </script>
 </body>
 </html>

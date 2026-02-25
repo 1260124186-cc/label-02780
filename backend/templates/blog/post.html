@@ -1,155 +1,217 @@
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }} - {{ site_name | default(value="RustBlog") }}{% endblock %}
+{% block description %}{{ post.excerpt | default(value="") }}{% endblock %}
+{% block keywords %}{% for tag in post.tags %}{{ tag.name }}{% if not loop.last %},{% endif %}{% endfor %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_description %}{{ post.excerpt | default(value="") }}{% endblock %}
+{% block canonical %}/post/{{ post.slug }}{% endblock %}
+{% block og_url %}/post/{{ post.slug }}{% endblock %}
+{% if post.cover_image %}{% block og_image %}<meta property="og:image" content="{{ post.cover_image }}">{% endblock %}{% endif %}
+
+{% block progress_bar %}
+<div class="reading-progress" style="width: 0%"></div>
+{% endblock %}
 
 {% block content %}
-<!-- Article Header with Background -->
-<div class="bg-gradient-to-b from-primary-50 to-white border-b border-gray-100">
+<!-- Article Header -->
+<div class="bg-gradient-to-b from-primary-50 to-white dark:from-gray-900 dark:to-gray-800 border-b border-gray-100 dark:border-gray-700">
     <div class="max-w-6xl mx-auto px-4 py-8">
-        <a href="{{ back_url | default(value='/') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary-600 transition mb-6">
-            <i class="fas fa-arrow-left"></i>
+        <a href="{{ back_url | default(value='/') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-6">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
             <span>{{ back_text | default(value='返回首页') }}</span>
         </a>
 
         {% if post.cover_image %}
-        <img src="{{ post.cover_image }}" alt="{{ post.title }}" class="w-full h-64 object-cover rounded-xl mb-6">
+        <img src="{{ post.cover_image }}" alt="{{ post.title }}" class="w-full h-64 object-cover rounded-xl mb-6" loading="eager">
         {% endif %}
 
-        <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ post.title }}</h1>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-4">{{ post.title }}</h1>
 
-        <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+        <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
             {% if post.category %}
-            <span class="bg-primary-100 text-primary-700 text-xs font-medium px-3 py-1 rounded-full">
+            <span class="bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 text-xs font-medium px-3 py-1 rounded-full">
                 {{ post.category.name }}
             </span>
             {% endif %}
-            <span><i class="far fa-clock mr-1"></i>{{ post.created_at | date(format="%Y-%m-%d %H:%M") }}</span>
-            <span><i class="far fa-user mr-1"></i>{{ post.author.username }}</span>
-            <span><i class="far fa-eye mr-1"></i>{{ post.view_count }} 次阅读</span>
+            <span><i class="far fa-clock mr-1" aria-hidden="true"></i><time datetime="{{ post.created_at }}">{{ post.created_at | date(format="%Y-%m-%d %H:%M") }}</time></span>
+            <span><i class="far fa-user mr-1" aria-hidden="true"></i>{{ post.author.username }}</span>
+            <span><i class="far fa-eye mr-1" aria-hidden="true"></i>{{ post.view_count }} 次阅读</span>
+            <span id="reading-time" class="text-gray-400 dark:text-gray-500"><i class="fas fa-book-reader mr-1" aria-hidden="true"></i></span>
         </div>
 
         {% if post.tags | length > 0 %}
         <div class="flex flex-wrap gap-2 mt-4">
             {% for tag in post.tags %}
-            <span class="text-xs bg-white border border-gray-200 text-gray-500 px-2.5 py-1 rounded-full">#{{ tag.name }}</span>
+            <span class="text-xs bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-300 px-2.5 py-1 rounded-full">#{{ tag.name }}</span>
             {% endfor %}
         </div>
         {% endif %}
     </div>
 </div>
 
-<!-- Article Content -->
+<!-- Article Content with TOC -->
 <div class="max-w-6xl mx-auto px-4 py-8">
-    <article class="bg-white rounded-xl shadow-sm p-8 mb-8">
-        <div class="prose max-w-none text-gray-700 leading-relaxed">
-            {{ post.html_content | safe }}
-        </div>
-    </article>
+    <div class="flex gap-8">
+        <!-- Article Body -->
+        <article class="flex-1 min-w-0 fade-in">
+            <div class="bg-white rounded-xl shadow-sm p-6 sm:p-8">
+                <div class="prose max-w-none">
+                    {{ post.html_content | safe }}
+                </div>
+            </div>
 
-    <!-- Comments Section -->
-    <div class="bg-white rounded-xl shadow-sm p-8">
-        <h2 class="text-xl font-bold text-gray-900 mb-6">
-            <i class="fas fa-comments mr-2 text-primary-500"></i>评论 ({{ comments | length }})
-        </h2>
-
-        {% if current_user %}
-        <form id="comment-form" class="mb-8">
-            <textarea id="comment-content" rows="3" required
-                class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
-                placeholder="写下你的评论..."></textarea>
-            <div class="flex justify-end mt-3">
-                <button type="submit" class="bg-primary-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition">
-                    <i class="fas fa-paper-plane mr-1"></i>发表评论
+            <!-- Article Footer -->
+            <div class="mt-6 flex items-center justify-between text-sm text-gray-400">
+                <span>最后更新：<time datetime="{{ post.updated_at }}">{{ post.updated_at | date(format="%Y-%m-%d %H:%M") }}</time></span>
+                <button onclick="navigator.clipboard.writeText(window.location.href).then(() => showToast('链接已复制'))" class="text-gray-400 hover:text-primary-600 transition-colors" aria-label="复制文章链接">
+                    <i class="fas fa-link mr-1" aria-hidden="true"></i>复制链接
                 </button>
             </div>
-        </form>
-        {% else %}
-        <div class="bg-gray-50 rounded-lg p-4 mb-8 text-center">
-            <p class="text-sm text-gray-500">请先 <a href="/login" class="text-primary-600 hover:underline font-medium">登录</a> 后发表评论</p>
-        </div>
-        {% endif %}
 
-        <div id="comments-list">
-        {% if comments | length == 0 %}
-            <p class="text-gray-400 text-sm text-center py-6">暂无评论，来发表第一条评论吧</p>
-        {% else %}
-            {% for comment in comments %}
-            <div class="flex gap-4 py-4 {% if not loop.last %}border-b border-gray-100{% endif %}">
-                <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span class="text-primary-600 font-bold text-sm">{{ comment.user.username | truncate(length=1, end="") | upper }}</span>
-                </div>
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="font-medium text-gray-900 text-sm">{{ comment.user.username }}</span>
-                        <span class="text-xs text-gray-400">{{ comment.created_at | date(format="%Y-%m-%d %H:%M") }}</span>
-                        {% if comment.status == "pending" %}
-                        <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">待审核（仅自己可见）</span>
-                        {% endif %}
+            <!-- Comments Section -->
+            <div class="mt-8 bg-white rounded-xl shadow-sm p-6 sm:p-8" id="comments-section">
+                <h2 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
+                    <i class="fas fa-comments text-primary-500" aria-hidden="true"></i>
+                    评论 ({{ comments | length }})
+                </h2>
+
+                {% if is_logged_in %}
+                <form id="comment-form" class="mb-8">
+                    <label for="comment-content" class="sr-only">写下你的评论</label>
+                    <textarea id="comment-content" name="content" rows="3" required
+                        class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                        placeholder="写下你的评论..." maxlength="2000" aria-label="评论内容"></textarea>
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-xs text-gray-400" id="comment-char-count">0 / 2000</span>
+                        <button type="submit" class="bg-primary-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="comment-submit-btn">
+                            <i class="fas fa-paper-plane mr-1" aria-hidden="true"></i>发表评论
+                        </button>
                     </div>
-                    <p class="text-gray-600 text-sm leading-relaxed">{{ comment.content }}</p>
+                </form>
+                {% else %}
+                <div class="mb-8 p-4 bg-gray-50 rounded-lg text-center">
+                    <p class="text-sm text-gray-500">
+                        <a href="/login?redirect=/post/{{ post.slug }}" class="text-primary-600 font-medium hover:underline">登录</a> 后即可发表评论
+                    </p>
+                </div>
+                {% endif %}
+
+                <div id="comment-list" class="space-y-4">
+                    {% if comments | length == 0 %}
+                    <p class="text-gray-400 text-sm text-center py-4">暂无评论，来发表第一条评论吧</p>
+                    {% endif %}
+                    {% for comment in comments %}
+                    <div class="flex gap-3 p-4 rounded-lg bg-gray-50 fade-in">
+                        <div class="w-9 h-9 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0" aria-hidden="true">
+                            {{ comment.user.username | truncate(length=1, end="") | upper }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-sm font-medium text-gray-900">{{ comment.user.username }}</span>
+                                <time class="text-xs text-gray-400" datetime="{{ comment.created_at }}">{{ comment.created_at | date(format="%Y-%m-%d %H:%M") }}</time>
+                            </div>
+                            <p class="text-sm text-gray-700 break-words">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
-            {% endfor %}
-        {% endif %}
-        </div>
+        </article>
+
+        <!-- Table of Contents (desktop only) -->
+        <aside class="hidden xl:block w-56 flex-shrink-0 toc-wrapper">
+            <div class="sticky top-20">
+                <h4 class="text-sm font-bold text-gray-900 mb-3">目录</h4>
+                <nav id="toc-list" class="space-y-0.5 max-h-[calc(100vh-120px)] overflow-y-auto" aria-label="文章目录"></nav>
+            </div>
+        </aside>
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-const postId = {{ post.id }};
-document.getElementById('comment-form')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const textarea = document.getElementById('comment-content');
-    const content = textarea.value.trim();
-    if (!content) return;
+// Comment character counter
+const textarea = document.getElementById('comment-content');
+const charCount = document.getElementById('comment-char-count');
+const submitBtn = document.getElementById('comment-submit-btn');
 
-    try {
-        const token = localStorage.getItem('token');
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-
-        const res = await fetch(`/api/posts/${postId}/comments`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ content })
-        });
-        if (res.ok) {
-            const comment = await res.json();
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
-            const initial = (user.username || 'U').charAt(0).toUpperCase();
-            const now = new Date().toLocaleString('zh-CN', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-
-            const commentHtml = `
-            <div class="flex gap-4 py-4 border-b border-gray-100">
-                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span class="text-green-600 font-bold text-sm">${initial}</span>
-                </div>
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="font-medium text-gray-900 text-sm">${user.username || '我'}</span>
-                        <span class="text-xs text-gray-400">${now}</span>
-                        <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">待审核</span>
-                    </div>
-                    <p class="text-gray-600 text-sm leading-relaxed">${content}</p>
-                </div>
-            </div>`;
-
-            const list = document.getElementById('comments-list');
-            const emptyMsg = list.querySelector('p.text-gray-400');
-            if (emptyMsg) emptyMsg.remove();
-            list.insertAdjacentHTML('afterbegin', commentHtml);
-
-            textarea.value = '';
-            showToast('评论提交成功，审核通过后将会显示', 'info');
-        } else {
-            const data = await res.json();
-            showToast(data.message || '评论失败', 'error');
+if (textarea && charCount) {
+    textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        charCount.textContent = `${len} / 2000`;
+        if (submitBtn) {
+            submitBtn.disabled = len === 0 || len > 2000;
         }
-    } catch (err) {
-        showToast('网络错误', 'error');
-    }
-});
+    });
+}
+
+// Comment form submission
+const form = document.getElementById('comment-form');
+if (form) {
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = textarea.value.trim();
+        if (!content) return;
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>提交中...';
+        }
+
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch('/api/posts/{{ post.id }}/comments', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ content })
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                const list = document.getElementById('comment-list');
+                const user = JSON.parse(localStorage.getItem('user') || '{}');
+                const initial = (user.username || '?')[0].toUpperCase();
+                const now = new Date().toLocaleString('zh-CN');
+
+                const commentHtml = `
+                <div class="flex gap-3 p-4 rounded-lg bg-blue-50 border border-blue-100 fade-in">
+                    <div class="w-9 h-9 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">${initial}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm font-medium text-gray-900">${user.username || '我'}</span>
+                            <span class="text-xs text-blue-500 bg-blue-100 px-1.5 py-0.5 rounded">待审核</span>
+                            <span class="text-xs text-gray-400">${now}</span>
+                        </div>
+                        <p class="text-sm text-gray-700 break-words">${content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                    </div>
+                </div>`;
+
+                const emptyMsg = list.querySelector('p.text-gray-400');
+                if (emptyMsg) emptyMsg.remove();
+                list.insertAdjacentHTML('afterbegin', commentHtml);
+
+                textarea.value = '';
+                if (charCount) charCount.textContent = '0 / 2000';
+                showToast('评论提交成功，审核通过后将会显示', 'info');
+            } else {
+                const data = await res.json();
+                showToast(data.message || '评论失败', 'error');
+            }
+        } catch (err) {
+            showToast('网络错误', 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-1"></i>发表评论';
+            }
+        }
+    });
+}
 </script>
 {% endblock %}
