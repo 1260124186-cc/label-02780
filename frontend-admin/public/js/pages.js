@@ -48,7 +48,7 @@ async function renderDashboard() {
                 </tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     ${(stats.recent_posts || []).length === 0 ? `
-                    <tr><td colspan="4" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无文章</p></td></tr>` : 
+                    <tr><td colspan="4" class="px-6 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2"></i><p>暂无文章</p></td></tr>` :
                     (stats.recent_posts || []).map((p, i) => `
                     <tr class="hover:bg-gray-50 ${i % 2 === 1 ? 'bg-gray-50/50' : ''}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900">${escapeHtml(p.title)}</td>
@@ -77,11 +77,11 @@ async function renderPosts() {
         const pageSize = 10;
         const totalPages = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
         const paginatedPosts = filteredPosts.slice((postsCurrentPage - 1) * pageSize, postsCurrentPage * pageSize);
-        
+
         return `
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div class="flex items-center gap-3">
-                <input type="text" id="posts-search" placeholder="搜索文章标题..." value="${postsFilter.keyword}" 
+                <input type="text" id="posts-search" placeholder="搜索文章标题..." value="${postsFilter.keyword}"
                     onchange="postsFilter.keyword=this.value;postsCurrentPage=1;navigate('posts')"
                     onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
@@ -96,6 +96,9 @@ async function renderPosts() {
                         <div class="custom-select-option ${postsFilter.status === 'draft' ? 'selected' : ''}" onclick="postsFilter.status='draft';postsCurrentPage=1;navigate('posts')">草稿</div>
                     </div>
                 </div>
+                <button onclick="resetPostsFilter()" class="text-gray-500 hover:text-gray-700 text-sm flex items-center gap-1">
+                    <i class="fas fa-redo"></i>重置筛选
+                </button>
                 <span class="text-gray-500 text-sm">共 ${filteredPosts.length} 篇</span>
             </div>
             <button onclick="showPostEditor()" class="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition">
@@ -132,14 +135,20 @@ async function renderPosts() {
             <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
                 <span class="text-sm text-gray-500">第 ${postsCurrentPage} / ${totalPages} 页，共 ${filteredPosts.length} 条</span>
                 <div class="flex gap-2">
-                    <button onclick="postsCurrentPage=Math.max(1,postsCurrentPage-1);navigate('posts')" 
+                    <button onclick="postsCurrentPage=Math.max(1,postsCurrentPage-1);navigate('posts')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${postsCurrentPage === 1 ? 'disabled' : ''}>上一页</button>
-                    <button onclick="postsCurrentPage=Math.min(${totalPages},postsCurrentPage+1);navigate('posts')" 
+                    <button onclick="postsCurrentPage=Math.min(${totalPages},postsCurrentPage+1);navigate('posts')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${postsCurrentPage === totalPages ? 'disabled' : ''}>下一页</button>
                 </div>
             </div>
         </div>`;
     } catch (e) { return '<p class="text-red-500">加载失败</p>'; }
+}
+
+function resetPostsFilter() {
+    postsFilter = { status: '', keyword: '' };
+    postsCurrentPage = 1;
+    navigate('posts');
 }
 
 async function showPostEditor(postId) {
@@ -259,11 +268,11 @@ async function renderUsers() {
         const pageSize = 10;
         const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
         const paginatedUsers = filteredUsers.slice((usersCurrentPage - 1) * pageSize, usersCurrentPage * pageSize);
-        
+
         return `
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div class="flex items-center gap-3">
-                <input type="text" id="users-search" placeholder="搜索用户名/邮箱..." value="${usersFilter.keyword}" 
+                <input type="text" id="users-search" placeholder="搜索用户名/邮箱..." value="${usersFilter.keyword}"
                     onchange="usersFilter.keyword=this.value;usersCurrentPage=1;navigate('users')"
                     onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
@@ -278,6 +287,9 @@ async function renderUsers() {
                         <div class="custom-select-option ${usersFilter.role === 'user' ? 'selected' : ''}" onclick="usersFilter.role='user';usersCurrentPage=1;navigate('users')">普通用户</div>
                     </div>
                 </div>
+                <button onclick="resetUsersFilter()" class="text-gray-500 hover:text-gray-700 text-sm flex items-center gap-1">
+                    <i class="fas fa-redo"></i>重置筛选
+                </button>
                 <span class="text-gray-500 text-sm">共 ${filteredUsers.length} 人</span>
             </div>
         </div>
@@ -310,14 +322,20 @@ async function renderUsers() {
             <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
                 <span class="text-sm text-gray-500">第 ${usersCurrentPage} / ${totalPages} 页，共 ${filteredUsers.length} 条</span>
                 <div class="flex gap-2">
-                    <button onclick="usersCurrentPage=Math.max(1,usersCurrentPage-1);navigate('users')" 
+                    <button onclick="usersCurrentPage=Math.max(1,usersCurrentPage-1);navigate('users')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${usersCurrentPage === 1 ? 'disabled' : ''}>上一页</button>
-                    <button onclick="usersCurrentPage=Math.min(${totalPages},usersCurrentPage+1);navigate('users')" 
+                    <button onclick="usersCurrentPage=Math.min(${totalPages},usersCurrentPage+1);navigate('users')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${usersCurrentPage === totalPages ? 'disabled' : ''}>下一页</button>
                 </div>
             </div>
         </div>`;
     } catch (e) { return '<p class="text-red-500">加载失败</p>'; }
+}
+
+function resetUsersFilter() {
+    usersFilter = { role: '', keyword: '' };
+    usersCurrentPage = 1;
+    navigate('users');
 }
 
 async function toggleUser(id) {
@@ -341,11 +359,11 @@ async function renderCategories() {
         const pageSize = 10;
         const totalPages = Math.max(1, Math.ceil(filteredCategories.length / pageSize));
         const paginatedCategories = filteredCategories.slice((categoriesCurrentPage - 1) * pageSize, categoriesCurrentPage * pageSize);
-        
+
         return `
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div class="flex items-center gap-3">
-                <input type="text" id="categories-search" placeholder="搜索分类名称..." value="${categoriesFilter.keyword}" 
+                <input type="text" id="categories-search" placeholder="搜索分类名称..." value="${categoriesFilter.keyword}"
                     onchange="categoriesFilter.keyword=this.value;categoriesCurrentPage=1;navigate('categories')"
                     onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
@@ -381,14 +399,14 @@ async function renderCategories() {
             <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
                 <span class="text-sm text-gray-500">第 ${categoriesCurrentPage} / ${totalPages} 页，共 ${filteredCategories.length} 条</span>
                 <div class="flex gap-2">
-                    <button onclick="categoriesCurrentPage=Math.max(1,categoriesCurrentPage-1);navigate('categories')" 
+                    <button onclick="categoriesCurrentPage=Math.max(1,categoriesCurrentPage-1);navigate('categories')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${categoriesCurrentPage === 1 ? 'disabled' : ''}>上一页</button>
-                    <button onclick="categoriesCurrentPage=Math.min(${totalPages},categoriesCurrentPage+1);navigate('categories')" 
+                    <button onclick="categoriesCurrentPage=Math.min(${totalPages},categoriesCurrentPage+1);navigate('categories')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${categoriesCurrentPage === totalPages ? 'disabled' : ''}>下一页</button>
                 </div>
             </div>
         </div>
-        
+
         <!-- Category Modal -->
         <div id="category-modal" class="fixed inset-0 z-[9998] hidden">
             <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeCategoryModal()"></div>
@@ -422,7 +440,7 @@ function showCategoryModal(id = null, name = '', desc = '') {
     document.getElementById('category-desc').value = desc;
     title.textContent = id ? '编辑分类' : '新建分类';
     modal.classList.remove('hidden');
-    
+
     // Bind form submit
     const form = document.getElementById('category-form');
     form.onsubmit = async (e) => {
@@ -496,11 +514,11 @@ async function renderComments() {
         const pageSize = 10;
         const totalPages = Math.max(1, Math.ceil(filteredComments.length / pageSize));
         const paginatedComments = filteredComments.slice((commentsCurrentPage - 1) * pageSize, commentsCurrentPage * pageSize);
-        
+
         return `
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div class="flex items-center gap-3">
-                <input type="text" id="comments-search" placeholder="搜索评论内容..." value="${commentsFilter.keyword}" 
+                <input type="text" id="comments-search" placeholder="搜索评论内容..." value="${commentsFilter.keyword}"
                     onchange="commentsFilter.keyword=this.value;commentsCurrentPage=1;navigate('comments')"
                     onkeydown="if(event.key==='Enter'){this.blur()}"
                     class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-primary-500">
@@ -516,6 +534,9 @@ async function renderComments() {
                         <div class="custom-select-option ${commentsFilter.status === 'rejected' ? 'selected' : ''}" onclick="commentsFilter.status='rejected';commentsCurrentPage=1;navigate('comments')">已拒绝</div>
                     </div>
                 </div>
+                <button onclick="resetCommentsFilter()" class="text-gray-500 hover:text-gray-700 text-sm flex items-center gap-1">
+                    <i class="fas fa-redo"></i>重置筛选
+                </button>
                 <span class="text-gray-500 text-sm">共 ${filteredComments.length} 条</span>
             </div>
             <!-- Batch actions -->
@@ -557,9 +578,9 @@ async function renderComments() {
             <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
                 <span class="text-sm text-gray-500">第 ${commentsCurrentPage} / ${totalPages} 页，共 ${filteredComments.length} 条</span>
                 <div class="flex gap-2">
-                    <button onclick="commentsCurrentPage=Math.max(1,commentsCurrentPage-1);navigate('comments')" 
+                    <button onclick="commentsCurrentPage=Math.max(1,commentsCurrentPage-1);navigate('comments')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${commentsCurrentPage === 1 ? 'disabled' : ''}>上一页</button>
-                    <button onclick="commentsCurrentPage=Math.min(${totalPages},commentsCurrentPage+1);navigate('comments')" 
+                    <button onclick="commentsCurrentPage=Math.min(${totalPages},commentsCurrentPage+1);navigate('comments')"
                         class="px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed" ${commentsCurrentPage === totalPages ? 'disabled' : ''}>下一页</button>
                 </div>
             </div>
@@ -619,6 +640,12 @@ async function handleBatchDeleteComments() {
     const result = await batchDelete('/comments', ids);
     apiCacheInvalidate('/admin/comments');
     showToast(`成功删除 ${result.succeeded} 条${result.failed > 0 ? `，失败 ${result.failed} 条` : ''}`);
+    navigate('comments');
+}
+
+function resetCommentsFilter() {
+    commentsFilter = { status: '', keyword: '' };
+    commentsCurrentPage = 1;
     navigate('comments');
 }
 
